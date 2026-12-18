@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Private runtime storage & database
+database/*.db
+database/*.db-*
+database/*.sqlite*
+storage/private_uploads/*
+!storage/private_uploads/.gitkeep
+
+# Raw datasets (excluded) & model binaries (keep primary trained deployment model)
+dataset/raw/*
+!dataset/raw/.gitkeep
+models/*.keras
+models/*.h5
+models/*.weights.h5
+!models/dermascope_mobilenetv2.keras
+
+# OS
+.DS_Store

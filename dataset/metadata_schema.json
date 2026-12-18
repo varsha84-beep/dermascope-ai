@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DermaScope AI Dataset Metadata Schema",
+  "type": "object",
+  "required": ["image_id", "dx"],
+  "properties": {
+    "image_id": {
+      "type": "string",
+      "description": "Image filename or stem within dataset/raw"
+    },
+    "dx": {
+      "type": "string",
+      "description": "Visual characteristic or diagnostic reference class code"
+    },
+    "lesion_id": {
+      "type": "string",
+      "description": "Unique lesion or patient identifier used for leakage-free StratifiedGroupKFold splitting"
+    },
+    "fitzpatrick_scale": {
+      "type": "string",
+      "description": "Optional Fitzpatrick skin type (I-VI) for fairness auditing"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+:root {
+  /* Core Palette */
+  --bg-main: #F7F9F6;
+  --bg-surface: #FFFFFF;
+  --bg-botanical-soft: #EEF3EE;
+  --bg-botanical-tint: #E4ECE5;
+  --bg-sand: #F4F1EA;
+
+  --primary-green: #527B69;
+  --primary-green-hover: #436657;
+  --primary-green-soft: rgba(82, 123, 105, 0.12);
+  --sage-muted: #7C998B;
+  --sage-light: #C6D5CC;
+
+  --text-dark: #24342C;
+  --text-body: #42544A;
+  --text-muted: #6C7D73;
+
+  --border-subtle: rgba(36, 52, 44, 0.09);
+  --border-strong: rgba(82, 123, 105, 0.28);
+
+  /* Semantic States */
+  --status-success-bg: #E6F2EC;
+  --status-success-text: #2B6249;
+  --status-warning-bg: #FBF4E6;
+  --status-warning-text: #8D5B1C;
+  --status-danger-bg: #FBECEB;
+  --status-danger-text: #943931;
+  --status-info-bg: #EAF1F5;
+  --status-info-text: #2C556B;
+
+  /* Geometry & Elevation */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 8px 28px rgba(36, 52, 44, 0.055), 0 1px 3px rgba(36, 52, 44, 0.04);
+  --shadow-elevated: 0 16px 40px rgba(36, 52, 44, 0.085), 0 2px 6px rgba(36, 52, 44, 0.04);
+
+  /* Typography */
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Transitions */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
