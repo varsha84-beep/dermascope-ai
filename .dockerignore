@@ -1,0 +1,35 @@
+# Git & local tooling
+.git/
+.gitignore
+.vercelignore
+vercel.json
+api/
+.DS_Store
+
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+
+# Frontend dev/build caches (rebuilt cleanly inside Dockerfile builder stage)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Private runtime data, uploaded images, and raw training datasets
+database/*.db
+database/*.db-*
+database/*.sqlite*
+storage/private_uploads/*
+!storage/private_uploads/.gitkeep
+dataset/
+
+# Tests & secrets
+tests/
+.env
+.env.*
+!.env.example

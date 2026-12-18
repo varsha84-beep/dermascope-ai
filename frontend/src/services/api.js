@@ -1,4 +1,24 @@
-const API_BASE = '/api';
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const API_BASE = API_ORIGIN ? `${API_ORIGIN}/api` : '/api';
+
+function resolveBackendUrl(url) {
+  if (!url || !API_ORIGIN) return url;
+  if (url.startsWith('/api/')) return `${API_ORIGIN}${url}`;
+  return url;
+}
+
+function normalizeReport(report) {
+  if (!report || !report.images || !API_ORIGIN) return report;
+  return {
+    ...report,
+    images: {
+      ...report.images,
+      original_url: resolveBackendUrl(report.images.original_url),
+      preprocessed_url: resolveBackendUrl(report.images.preprocessed_url),
+      gradcam_url: resolveBackendUrl(report.images.gradcam_url),
+    },
+  };
+}
 
 async function parseJsonResponse(res) {
   const data = await res.json().catch(() => ({}));
@@ -73,7 +93,7 @@ export async function analyzeImageStream(
         const payload = JSON.parse(line.slice(6));
         if (onEvent) onEvent(payload);
         if (payload.type === 'complete') {
-          finalReport = payload.report;
+          finalReport = normalizeReport(payload.report);
         }
       }
     }
@@ -87,12 +107,20 @@ export async function analyzeImageStream(
 
 export async function fetchHistory(limit = 50) {
   const res = await fetch(`${API_BASE}/history?limit=${limit}`);
-  return parseJsonResponse(res);
+  const data = await parseJsonResponse(res);
+  return {
+    ...data,
+    items: Array.isArray(data.items) ? data.items.map(normalizeReport) : [],
+  };
 }
 
 export async function fetchReportById(id) {
   const res = await fetch(`${API_BASE}/history/${encodeURIComponent(id)}`);
-  return parseJsonResponse(res);
+  const data = await parseJsonResponse(res);
+  return {
+    ...data,
+    report: normalizeReport(data.report),
+  };
 }
 
 export async function deleteReportById(id) {

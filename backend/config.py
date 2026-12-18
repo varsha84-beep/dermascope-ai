@@ -7,9 +7,16 @@ from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIST_DIR = BASE_DIR / "frontend" / "dist"
 IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
 
-if IS_VERCEL:
+_CUSTOM_DATA_DIR = os.environ.get("DERMASCOPE_DATA_DIR", "").strip()
+
+if _CUSTOM_DATA_DIR:
+    _RUNTIME_ROOT = Path(_CUSTOM_DATA_DIR)
+    DATABASE_DIR = _RUNTIME_ROOT / "database"
+    PRIVATE_STORAGE_DIR = _RUNTIME_ROOT / "private_uploads"
+elif IS_VERCEL:
     _RUNTIME_ROOT = Path("/tmp/dermascope")
     DATABASE_DIR = _RUNTIME_ROOT / "database"
     PRIVATE_STORAGE_DIR = _RUNTIME_ROOT / "private_uploads"
@@ -18,7 +25,14 @@ else:
     # Non-public directory; never exposed as static web assets
     PRIVATE_STORAGE_DIR = BASE_DIR / "storage" / "private_uploads"
 
-DATABASE_PATH = DATABASE_DIR / "dermascope.db"
+if os.environ.get("DERMASCOPE_UPLOAD_DIR", "").strip():
+    PRIVATE_STORAGE_DIR = Path(os.environ["DERMASCOPE_UPLOAD_DIR"].strip())
+
+DATABASE_PATH = Path(
+    os.environ.get("DERMASCOPE_DATABASE_PATH", "").strip()
+    or (DATABASE_DIR / "dermascope.db")
+)
+DATABASE_DIR = DATABASE_PATH.parent
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB strict limit
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
