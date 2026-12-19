@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Eye, History, Lock, RefreshCw, ScanSearch, Trash2 } from 'lucide-react';
+import { AlertCircle, Eye, History, Lock, RefreshCw, ScanSearch, Trash2 } from 'lucide-react';
 
 export default function HistoryPage({
   historyItems,
   loading,
+  storageError = '',
   onRefresh,
   onViewReport,
   onDeleteReport,
@@ -27,12 +28,12 @@ export default function HistoryPage({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14 }}>
         <div>
           <span className="badge badge-sage" style={{ marginBottom: 10 }}>
-            <History size={13} /> Local SQLite Storage
+            <History size={13} /> Saved in This Browser Only
           </span>
           <h1 style={{ fontSize: '2.1rem', marginBottom: 8 }}>Analysis History</h1>
           <p style={{ maxWidth: 660, margin: 0 }}>
-            Review reports you chose to save, inspect quality diagnostics, or permanently erase
-            records and their private image files from disk.
+            Review reports you chose to keep on this device, inspect photo clarity details, or
+            permanently remove any saved scan from this browser at any time.
           </p>
         </div>
 
@@ -79,16 +80,44 @@ export default function HistoryPage({
       >
         <Lock size={16} color="#527B69" style={{ flexShrink: 0 }} />
         <span style={{ fontSize: '0.85rem', color: 'var(--text-body)' }}>
-          Images are EXIF-stripped before saving and stored inside a non-public local directory with
-          restricted permissions. Deleting a report removes both the SQLite row and the stored PNG files.
+          Your saved photos and reports stay privately inside this browser&apos;s local storage and are
+          never uploaded to an external server or synced across devices. Clearing site data or using a
+          different browser starts a separate history.
         </span>
       </div>
 
+      {storageError && (
+        <div
+          className="card"
+          role="alert"
+          style={{
+            background: 'var(--status-danger-bg)',
+            borderColor: 'rgba(180, 35, 24, 0.25)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12,
+            padding: '14px 18px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--status-danger-text)' }}>
+            <AlertCircle size={18} style={{ flexShrink: 0 }} />
+            <span style={{ fontSize: '0.88rem' }}>{storageError}</span>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onRefresh}>
+            <RefreshCw size={14} /> Retry
+          </button>
+        </div>
+      )}
+
       {historyItems.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: 48 }}>
-          <h3 style={{ fontSize: '1.35rem', marginBottom: 8 }}>No Saved Analysis Reports</h3>
-          <p style={{ maxWidth: 460, margin: '0 auto 20px' }}>
-            Upload an image in the AI Scanner with history saving enabled to store a report here.
+          <h3 style={{ fontSize: '1.35rem', marginBottom: 8 }}>No Saved Reports in This Browser</h3>
+          <p style={{ maxWidth: 480, margin: '0 auto 20px' }}>
+            {storageError
+              ? 'Local browser storage is currently unavailable, so saved reports cannot be listed here. You can still run scans in session-only mode.'
+              : 'Upload a photo in the AI Scanner with history saving enabled to keep a private copy in this browser. Saved reports are not synced to other devices.'}
           </p>
           <button type="button" className="btn btn-primary" onClick={onGoToScanner}>
             <ScanSearch size={17} /> Start Skin Analysis

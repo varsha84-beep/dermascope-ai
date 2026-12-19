@@ -25,9 +25,9 @@ export default function HomePage({ onNavigate, onOpenReport, recentHistory, mode
             Understand Your Skin Through Science.
           </h1>
           <p className="hero-lead">
-            DermaScope AI combines real-time OpenCV image quality diagnostics, MobileNetV2 visual
-            pattern analysis, and interactive skin anatomy education to help you explore visible
-            skin characteristics responsibly.
+            DermaScope AI runs right inside your browser, combining instant photo clarity checks,
+            on-device visual pattern analysis, and interactive skin anatomy education to help you
+            explore visible skin characteristics privately.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
@@ -63,8 +63,10 @@ export default function HomePage({ onNavigate, onOpenReport, recentHistory, mode
               />
               <span>
                 {modelStatus.model_trained
-                  ? `MobileNetV2 trained on ${modelStatus.dataset_name} (${modelStatus.class_names.length} visual classes active).`
-                  : 'OpenCV quality & preprocessing active. Custom MobileNetV2 classification awaits dataset training.'}
+                  ? `On-device skin pattern model ready (${modelStatus.class_names.length} visual categories, runs privately in this browser).`
+                  : modelStatus.status === 'load_failed'
+                    ? 'On-device AI model configuration could not be loaded right now.'
+                    : 'Photo quality checks active. Pattern classification model awaits setup.'}
               </span>
             </div>
           )}
@@ -138,13 +140,13 @@ export default function HomePage({ onNavigate, onOpenReport, recentHistory, mode
             },
             {
               step: '02',
-              title: 'Quality & OpenCV Prep',
-              desc: 'OpenCV measures sharpness, exposure, and contrast, then applies 224×224 CLAHE normalization.',
+              title: 'Quality & Lighting Check',
+              desc: 'Verifies focus, brightness, and contrast in your browser before preparing a balanced view.',
             },
             {
               step: '03',
-              title: 'Pattern & Grad-CAM',
-              desc: 'When trained, MobileNetV2 predicts visual patterns and highlights spatial attention regions.',
+              title: 'Pattern & Focus Highlights',
+              desc: 'Runs right in your browser to highlight visual skin patterns and key focus regions.',
             },
             {
               step: '04',
@@ -175,8 +177,8 @@ export default function HomePage({ onNavigate, onOpenReport, recentHistory, mode
             </div>
             <h3 style={{ fontSize: '1.28rem', marginBottom: 8 }}>AI Skin Scanner</h3>
             <p style={{ fontSize: '0.9rem' }}>
-              Drag-and-drop upload with interactive cropping, real-time blur and illumination checks,
-              and transparent stage-by-stage backend analysis.
+              Drag-and-drop upload with interactive cropping, instant lighting and sharpness checks,
+              and clear step-by-step on-device analysis.
             </p>
           </div>
           <button className="btn btn-primary btn-sm" onClick={() => onNavigate('scanner')}>
@@ -209,12 +211,12 @@ export default function HomePage({ onNavigate, onOpenReport, recentHistory, mode
         >
           <div>
             <div className="badge badge-sage" style={{ marginBottom: 12 }}>
-              <History size={13} /> Private SQLite Archive
+              <History size={13} /> Local Browser History
             </div>
             <h3 style={{ fontSize: '1.28rem', marginBottom: 8 }}>Analysis History</h3>
             <p style={{ fontSize: '0.9rem' }}>
-              Optionally store analysis reports locally in SQLite to review quality scores, visual
-              patterns, and delete records permanently at any time.
+              Optionally keep reports saved inside this browser (not synced across devices) to
+              revisit visual findings or remove records at any time.
             </p>
           </div>
           <button className="btn btn-secondary btn-sm" onClick={() => onNavigate('history')}>
@@ -236,7 +238,8 @@ export default function HomePage({ onNavigate, onOpenReport, recentHistory, mode
           {recentHistory.length === 0 ? (
             <div className="soft-panel" style={{ textAlign: 'center', padding: 28 }}>
               <p style={{ fontSize: '0.9rem', marginBottom: 14 }}>
-                No saved analyses in your local SQLite history yet.
+                No saved analyses in this browser yet. Reports you choose to keep are stored locally
+                here and never synced across devices.
               </p>
               <button className="btn btn-primary btn-sm" onClick={() => onNavigate('scanner')}>
                 Run Your First Scan
@@ -292,18 +295,18 @@ export default function HomePage({ onNavigate, onOpenReport, recentHistory, mode
             {[
               {
                 icon: Eye,
-                title: 'OpenCV Image Quality & Preprocessing',
-                desc: 'Laplacian variance blur scoring, CIE L*a*b* exposure & ITA tone diagnostics, and CLAHE illumination balancing.',
+                title: 'On-Device Photo Quality & Balancing',
+                desc: 'Checks image sharpness, lighting balance, resolution, and gentle contrast normalization directly inside your browser.',
               },
               {
                 icon: Cpu,
-                title: 'MobileNetV2 Transfer Learning & Grad-CAM',
-                desc: 'Lightweight TensorFlow/Keras CNN with gradient-weighted spatial attention maps over convolutional features.',
+                title: 'Browser AI Pattern & Focus Maps',
+                desc: 'Downloads the compact skin pattern model on demand and highlights which surface regions shaped the observation.',
               },
               {
                 icon: Database,
-                title: 'Private Flask REST API & SQLite Store',
-                desc: 'EXIF metadata is stripped on upload; saved scans reside in isolated private storage with full deletion control.',
+                title: 'Browser-Only Private Storage',
+                desc: 'Photos are stripped of camera location tags in memory; optional saved history stays solely inside this browser.',
               },
             ].map((tech) => {
               const Icon = tech.icon;
@@ -359,8 +362,9 @@ export default function HomePage({ onNavigate, onOpenReport, recentHistory, mode
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 280px' }}>
             <Lock size={20} color="#527B69" style={{ flexShrink: 0 }} />
             <p style={{ fontSize: '0.86rem', margin: 0 }}>
-              All EXIF GPS/device tags are stripped automatically upon upload. History storage is
-              completely optional and isolated inside your local SQLite database.
+              Photos are processed directly on your device with camera metadata automatically
+              removed. Saving to History is optional and stays strictly in this browser (never synced
+              to other devices or uploaded to an external server).
             </p>
           </div>
         </div>

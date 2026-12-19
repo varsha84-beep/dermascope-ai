@@ -14,7 +14,7 @@ import {
 import ImageCropper from '../components/ImageCropper';
 import ProcessingPipeline from '../components/ProcessingPipeline';
 import QualityMetricsPanel from '../components/QualityMetricsPanel';
-import { analyzeImageStream, checkImageQuality } from '../services/api';
+import { analyzeImageStream, checkImageQuality, warmupBrowserModel } from '../services/api';
 
 const MAX_MB = 10;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -38,6 +38,8 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
   const [symptomFlags, setSymptomFlags] = useState([]);
   const [qualityReport, setQualityReport] = useState(null);
   const [checkingQuality, setCheckingQuality] = useState(false);
+  const [modelLoadState, setModelLoadState] = useState('idle'); // idle | loading | ready | error
+  const [modelLoadError, setModelLoadError] = useState('');
   const [error, setError] = useState('');
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -57,6 +59,22 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
     setStageMessage('');
     setSymptomFlags([]);
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const triggerModelWarmup = async () => {
+    if (modelLoadState === 'ready' || modelLoadState === 'loading') return;
+    setModelLoadState('loading');
+    setModelLoadError('');
+    try {
+      await warmupBrowserModel();
+      setModelLoadState('ready');
+    } catch (err) {
+      setModelLoadState('error');
+      setModelLoadError(
+        err?.message ||
+          'Unable to download the on-device skin pattern model. Check your connection and try again.'
+      );
+    }
   };
 
   const toggleSymptomFlag = (key) => {
@@ -87,7 +105,8 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
     setIsCropping(false);
     setQualityReport(null);
 
-    // Run real OpenCV quality pre-assessment immediately
+    // Run on-device image quality check and lazily start caching the ML model
+    triggerModelWarmup();
     await runQualityCheck(file, file.name);
   };
 
@@ -120,7 +139,7 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
     setIsAnalyzing(true);
     setCurrentStage('received');
     setCompletedStages([]);
-    setStageMessage('Uploading image securely...');
+    setStageMessage('Preparing image locally in your browser...');
 
     try {
       const report = await analyzeImageStream(imageBlob, {
@@ -136,9 +155,17 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
           }
         },
       });
+      setModelLoadState('ready');
       onAnalysisComplete(report);
     } catch (err) {
-      setError(err.message || 'Analysis failed. Ensure the Flask backend is running.');
+      const msg =
+        err?.message ||
+        'Unable to complete on-device image analysis. Please check that model files finished loading and try again.';
+      if (msg.toLowerCase().includes('model') || msg.toLowerCase().includes('fetch')) {
+        setModelLoadState('error');
+        setModelLoadError(msg);
+      }
+      setError(msg);
     } finally {
       setIsAnalyzing(false);
     }
@@ -148,12 +175,12 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
     <div className="animate-in" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div>
         <span className="badge badge-sage" style={{ marginBottom: 10 }}>
-          <ScanSearch size={13} /> OpenCV + MobileNetV2 Intake
+          <ScanSearch size={13} /> Private On-Device AI Scanner
         </span>
         <h1 style={{ fontSize: '2.1rem', marginBottom: 8 }}>AI Skin Observation Scanner</h1>
         <p style={{ maxWidth: 680, margin: 0 }}>
-          Upload a clear, evenly lit close-up photograph. DermaScope AI validates sharpness and
-          exposure via OpenCV before running visual pattern analysis.
+          Select a clear, evenly lit close-up photograph. DermaScope AI checks image sharpness and
+          lighting directly in your browser before analyzing visible skin patterns on your device.
         </p>
       </div>
 
@@ -161,19 +188,84 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
         <div
           className="card"
           style={{
-            background: 'var(--status-warning-bg)',
-            borderColor: 'rgba(141, 91, 28, 0.22)',
+            background: modelStatus.status === 'load_failed' ? 'var(--status-danger-bg)' : 'var(--status-warning-bg)',
+            borderColor:
+              modelStatus.status === 'load_failed'
+                ? 'rgba(180, 35, 24, 0.25)'
+                : 'rgba(141, 91, 28, 0.22)',
             padding: '16px 20px',
           }}
         >
-          <strong style={{ color: 'var(--status-warning-text)', display: 'block', marginBottom: 4 }}>
-            Model Training Pending — Quality &amp; Preprocessing Active
+          <strong
+            style={{
+              color:
+                modelStatus.status === 'load_failed'
+                  ? 'var(--status-danger-text)'
+                  : 'var(--status-warning-text)',
+              display: 'block',
+              marginBottom: 4,
+            }}
+          >
+            {modelStatus.status === 'load_failed'
+              ? 'Unable to Load On-Device AI Model Configuration'
+              : 'Model Training Pending — Quality & Preprocessing Active'}
           </strong>
-          <p style={{ fontSize: '0.87rem', margin: 0, color: '#6E4918' }}>
-            Fine-tuned MobileNetV2 dermatological weights are not yet loaded. Scanning still runs
-            real OpenCV quality diagnostics and CLAHE preprocessing, and returns an honest
-            training-pending status instead of fabricated predictions.
+          <p
+            style={{
+              fontSize: '0.87rem',
+              margin: 0,
+              color: modelStatus.status === 'load_failed' ? 'var(--status-danger-text)' : '#6E4918',
+            }}
+          >
+            {modelStatus.status === 'load_failed'
+              ? modelStatus.message ||
+                'Model metadata could not be reached. Please refresh the page and ensure network access is available for the initial model download.'
+              : 'Fine-tuned dermatological weights are not yet loaded. Scanning still runs real image quality diagnostics and returns an honest pending status instead of fabricated predictions.'}
           </p>
+        </div>
+      )}
+
+      {modelLoadState === 'loading' && !isAnalyzing && (
+        <div
+          className="soft-panel"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            background: 'var(--surface-sage-tint)',
+            borderColor: 'var(--border-accent)',
+          }}
+        >
+          <div className="pulse-dot" />
+          <span style={{ fontSize: '0.87rem', color: 'var(--text-body)' }}>
+            Loading on-device AI model into browser memory (cached automatically after the first load)...
+          </span>
+        </div>
+      )}
+
+      {modelLoadState === 'error' && (
+        <div
+          className="card"
+          style={{
+            background: 'var(--status-danger-bg)',
+            borderColor: 'rgba(180, 35, 24, 0.25)',
+            padding: '14px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--status-danger-text)' }}>
+            <AlertCircle size={18} style={{ flexShrink: 0 }} />
+            <span style={{ fontSize: '0.87rem' }}>
+              {modelLoadError || 'Failed to download the on-device AI model. Please retry.'}
+            </span>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={triggerModelWarmup}>
+            <RefreshCw size={14} /> Retry Model Download
+          </button>
         </div>
       )}
 
@@ -369,7 +461,7 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
                     disabled={isAnalyzing}
                     style={{ accentColor: '#527B69', width: 16, height: 16 }}
                   />
-                  <span>Save report to private SQLite history</span>
+                  <span>Save report to this browser&apos;s local history</span>
                 </label>
 
                 <button
@@ -400,7 +492,7 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
             <div className="card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div className="pulse-dot" />
-                <span>Running OpenCV blur, exposure, and contrast diagnostics...</span>
+                <span>Checking image sharpness, exposure, and contrast in your browser...</span>
               </div>
             </div>
           ) : (
@@ -440,7 +532,7 @@ export default function ScannerPage({ onAnalysisComplete, modelStatus }) {
               }}
             >
               <ShieldCheck size={15} color="#527B69" />
-              <span>Unchecking "Save report" runs in-memory only and leaves zero files on disk.</span>
+              <span>Photos stay in this browser; unchecking &quot;Save report&quot; keeps scans in memory only.</span>
             </div>
           </div>
         </div>

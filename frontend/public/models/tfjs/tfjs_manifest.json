@@ -1,0 +1,24 @@
+{
+  "exported_at_utc": "2026-12-18T18:16:15.637662+00:00",
+  "source_model": "/Users/varsha/Desktop/bio/models/dermascope_mobilenetv2.keras",
+  "tfjs_format": "layers-model",
+  "backbone": {
+    "model_json": "frontend/public/models/tfjs/backbone/model.json",
+    "shards": [
+      "frontend/public/models/tfjs/backbone/group1-shard1of3.bin",
+      "frontend/public/models/tfjs/backbone/group1-shard2of3.bin",
+      "frontend/public/models/tfjs/backbone/group1-shard3of3.bin"
+    ],
+    "num_weights": 260,
+    "total_weight_bytes": 9031936
+  },
+  "head": {
+    "model_json": "frontend/public/models/tfjs/head/model.json",
+    "shards": [
+      "frontend/public/models/tfjs/head/group1-shard1of1.bin"
+    ],
+    "num_weights": 8,
+    "total_weight_bytes": 1338456
+  },
+  "python_split_max_diff": 0.0
+}

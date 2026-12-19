@@ -248,11 +248,36 @@ export default function ResultsPage({ report, onBackToScanner, onOpenBiologyTopi
           <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
             {new Date(report.created_at).toLocaleString()}
           </span>
-          <span className={`badge ${report.saved_to_history ? 'badge-sage' : 'badge-info'}`}>
-            {report.saved_to_history ? 'Saved to History' : 'Session Only'}
+          <span
+            className={`badge ${report.saved_to_history ? 'badge-sage' : 'badge-info'}`}
+            title={
+              report.saved_to_history
+                ? 'Stored locally in this browser only (not synced across devices)'
+                : 'Not saved to browser history'
+            }
+          >
+            {report.saved_to_history ? 'Saved in This Browser' : 'Session Only'}
           </span>
         </div>
       </div>
+
+      {report.storage_warning && (
+        <div
+          className="soft-panel"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            background: 'var(--status-warning-bg)',
+            borderColor: 'rgba(141, 91, 28, 0.25)',
+            color: 'var(--status-warning-text)',
+            fontSize: '0.86rem',
+          }}
+        >
+          <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+          <span>{report.storage_warning}</span>
+        </div>
+      )}
 
       {/* 1. Primary Summary Card */}
       <section

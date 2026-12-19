@@ -20,6 +20,7 @@ export default function App() {
   const [selectedBiologyTopic, setSelectedBiologyTopic] = useState('epidermis');
   const [historyItems, setHistoryItems] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
   const [modelStatus, setModelStatus] = useState(null);
 
   const loadModelStatus = useCallback(async () => {
@@ -33,11 +34,18 @@ export default function App() {
 
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true);
+    setHistoryError('');
     try {
       const data = await fetchHistory(50);
       setHistoryItems(data.items || []);
-    } catch {
+      if (data.storageError) {
+        setHistoryError(data.storageError);
+      }
+    } catch (err) {
       setHistoryItems([]);
+      setHistoryError(
+        err?.message || 'Unable to access local browser storage for analysis history.'
+      );
     } finally {
       setHistoryLoading(false);
     }
@@ -72,17 +80,27 @@ export default function App() {
   };
 
   const handleDeleteReport = async (id) => {
-    await deleteReportById(id);
-    setHistoryItems((prev) => prev.filter((item) => item.id !== id));
-    if (activeReport?.id === id) {
-      setActiveReport(null);
+    setHistoryError('');
+    try {
+      await deleteReportById(id);
+      setHistoryItems((prev) => prev.filter((item) => item.id !== id));
+      if (activeReport?.id === id) {
+        setActiveReport(null);
+      }
+    } catch (err) {
+      setHistoryError(err?.message || 'Could not remove that record from local browser storage.');
     }
   };
 
   const handleClearAllHistory = async () => {
-    await clearAllHistory();
-    setHistoryItems([]);
-    setActiveReport(null);
+    setHistoryError('');
+    try {
+      await clearAllHistory();
+      setHistoryItems([]);
+      setActiveReport(null);
+    } catch (err) {
+      setHistoryError(err?.message || 'Could not clear local browser history.');
+    }
   };
 
   return (
@@ -129,6 +147,7 @@ export default function App() {
           <HistoryPage
             historyItems={historyItems}
             loading={historyLoading}
+            storageError={historyError}
             onRefresh={loadHistory}
             onViewReport={handleOpenReport}
             onDeleteReport={handleDeleteReport}

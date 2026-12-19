@@ -11,13 +11,13 @@ const STAGES = [
   {
     key: 'preprocessing',
     title: 'Image preprocessing',
-    desc: 'OpenCV blur/light check & 224×224 CLAHE',
+    desc: 'Sharpness & lighting check in browser',
     icon: Layers,
   },
   {
     key: 'pattern_analysis',
     title: 'Pattern analysis',
-    desc: 'MobileNetV2 inference & Grad-CAM',
+    desc: 'On-device AI & attention highlights',
     icon: Cpu,
   },
   {
@@ -34,7 +34,7 @@ export default function ProcessingPipeline({ currentStage, completedStages, stag
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div className="pulse-dot" />
-          <strong style={{ fontSize: '0.96rem' }}>Live Backend Processing Stream</strong>
+          <strong style={{ fontSize: '0.96rem' }}>On-Device Processing Progress</strong>
         </div>
         {stageMessage && (
           <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>{stageMessage}</span>

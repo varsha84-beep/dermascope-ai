@@ -61,17 +61,29 @@ export default function Navbar({ currentPage, onNavigate, modelStatus }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {modelStatus && (
             <span
-              className={`badge ${modelStatus.model_trained ? 'badge-success' : 'badge-warning'}`}
+              className={`badge ${
+                modelStatus.model_trained
+                  ? 'badge-success'
+                  : modelStatus.status === 'load_failed'
+                    ? 'badge-danger'
+                    : 'badge-warning'
+              }`}
               title={
                 modelStatus.model_trained
-                  ? 'MobileNetV2 model weights loaded'
-                  : 'OpenCV active; MobileNetV2 dataset training pending'
+                  ? 'On-device skin pattern model ready'
+                  : modelStatus.status === 'load_failed'
+                    ? 'Model files failed to load'
+                    : 'On-device AI model training pending'
               }
               style={{ display: 'inline-flex' }}
             >
               <ShieldCheck size={13} />
               <span className="hide-xs">
-                {modelStatus.model_trained ? 'Model Ready' : 'Training Pending'}
+                {modelStatus.model_trained
+                  ? 'Model Ready'
+                  : modelStatus.status === 'load_failed'
+                    ? 'Model Unavailable'
+                    : 'Training Pending'}
               </span>
             </span>
           )}

@@ -1,0 +1,31 @@
+{
+  "architecture": "MobileNetV2 (ImageNet transfer learning)",
+  "dataset_name": "SCIN + ISIC Multi-Disorder Dermatology (22-Class)",
+  "class_names": [
+    "acne",
+    "actinic_keratosis",
+    "bacterial_infection",
+    "basal_cell_carcinoma",
+    "contact_dermatitis",
+    "dermatofibroma",
+    "eczema",
+    "exanthem_drug_rash",
+    "folliculitis",
+    "hemangioma",
+    "herpes_viral",
+    "insect_bite",
+    "melanocytic_nevus",
+    "melanoma",
+    "psoriasis",
+    "purpura_vasculitis",
+    "rosacea",
+    "seborrheic_keratosis",
+    "squamous_cell_carcinoma",
+    "tinea_fungal",
+    "urticaria",
+    "wart_molluscum"
+  ],
+  "confidence_threshold": 0.22,
+  "max_normalized_entropy": 0.88,
+  "trained_at_utc": "2026-12-18T16:38:52.451159+00:00"
+}

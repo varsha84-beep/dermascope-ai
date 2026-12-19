@@ -23,10 +23,10 @@ export default function QualityMetricsPanel({ quality }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
         <div>
           <strong style={{ fontSize: '0.95rem', display: 'block' }}>
-            OpenCV Image Quality Assessment
+            Photo Clarity &amp; Lighting Check
           </strong>
           <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            Quantitative sharpness, exposure, contrast, and resolution diagnostics
+            Sharpness, exposure, contrast, and resolution checks run in your browser
           </span>
         </div>
         <span className={`badge ${badgeClass}`}>

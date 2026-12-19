@@ -117,30 +117,68 @@ export default function GuidancePage({ modelStatus, onOpenBiologyTopic }) {
               MobileNetV2 Training &amp; Evaluation Status
             </h2>
           </div>
-          <span className={`badge ${modelStatus?.model_trained ? 'badge-success' : 'badge-warning'}`}>
-            {modelStatus?.model_trained ? (
-              <>
-                <CheckCircle2 size={13} /> Trained &amp; Evaluated
-              </>
-            ) : (
-              <>
-                <AlertCircle size={13} /> Training Pending
-              </>
-            )}
-          </span>
-        </div>
+            <span
+              className={`badge ${
+                modelStatus?.model_trained
+                  ? 'badge-success'
+                  : modelStatus?.status === 'load_failed'
+                    ? 'badge-danger'
+                    : 'badge-warning'
+              }`}
+            >
+              {modelStatus?.model_trained ? (
+                <>
+                  <CheckCircle2 size={13} /> Trained &amp; Evaluated
+                </>
+              ) : modelStatus?.status === 'load_failed' ? (
+                <>
+                  <AlertCircle size={13} /> Model Load Failed
+                </>
+              ) : (
+                <>
+                  <AlertCircle size={13} /> Training Pending
+                </>
+              )}
+            </span>
+          </div>
 
-        {!modelStatus?.model_trained ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="soft-panel" style={{ background: 'var(--status-warning-bg)' }}>
-              <strong style={{ color: 'var(--status-warning-text)', display: 'block', marginBottom: 4 }}>
-                No Trained Model Weights Present Yet
-              </strong>
-              <p style={{ margin: 0, fontSize: '0.88rem', color: '#6E4918' }}>
-                {modelStatus?.message ||
-                  'No fabricated accuracy numbers or synthetic test metrics are displayed. Run the leakage-free MobileNetV2 pipeline on a documented dataset (such as HAM10000, ISIC, or Fitzpatrick17k) to generate held-out test metrics.'}
-              </p>
-            </div>
+          {!modelStatus?.model_trained ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div
+                className="soft-panel"
+                style={{
+                  background:
+                    modelStatus?.status === 'load_failed'
+                      ? 'var(--status-danger-bg)'
+                      : 'var(--status-warning-bg)',
+                }}
+              >
+                <strong
+                  style={{
+                    color:
+                      modelStatus?.status === 'load_failed'
+                        ? 'var(--status-danger-text)'
+                        : 'var(--status-warning-text)',
+                    display: 'block',
+                    marginBottom: 4,
+                  }}
+                >
+                  {modelStatus?.status === 'load_failed'
+                    ? 'Unable to Load Model Assets'
+                    : 'No Trained Model Weights Present Yet'}
+                </strong>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: '0.88rem',
+                    color:
+                      modelStatus?.status === 'load_failed' ? 'var(--status-danger-text)' : '#6E4918',
+                  }}
+                >
+                  {modelStatus?.message ||
+                    'No fabricated accuracy numbers or synthetic test metrics are displayed. Run the leakage-free MobileNetV2 pipeline on a documented dataset (such as HAM10000, ISIC, or Fitzpatrick17k) to generate held-out test metrics.'}
+                </p>
+              </div>
 
             <div className="soft-panel">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
